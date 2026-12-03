@@ -9,6 +9,10 @@ const UA = {
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
   messengerIos:
     "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/450.0]",
+  messengerAndroid:
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP1A.240505.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.6478.71 Mobile Safari/537.36 [FB_IAB/Orca-Android;FBAV/466.0.0.31.109;]",
+  genericAndroidWebView:
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP1A.240505.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.6478.71 Mobile Safari/537.36",
 };
 
 afterEach(() => {
@@ -55,6 +59,20 @@ describe("createPasskeyGuide", () => {
       getClientCapabilities: async () => ({ userVerifyingPlatformAuthenticator: true }),
     };
     const guide = createPasskeyGuide({ userAgent: UA.messengerIos });
+    const status = await guide.detect();
+    expect(status.support).toBe("in-app-blocked");
+  });
+
+  it("reports in-app-blocked inside Android Messenger even without WebAuthn", async () => {
+    // Android の Messenger WebView は PublicKeyCredential を公開しない。
+    const guide = createPasskeyGuide({ userAgent: UA.messengerAndroid });
+    const status = await guide.detect();
+    expect(status.support).toBe("in-app-blocked");
+    expect(status.device.inApp.appId).toBe("messenger");
+  });
+
+  it("reports in-app-blocked in a generic Android WebView without WebAuthn", async () => {
+    const guide = createPasskeyGuide({ userAgent: UA.genericAndroidWebView });
     const status = await guide.detect();
     expect(status.support).toBe("in-app-blocked");
   });

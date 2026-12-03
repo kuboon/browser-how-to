@@ -17,8 +17,11 @@ import type {
 } from "./types.js";
 
 function computeSupport(device: DeviceInfo, caps: PasskeyCapabilities): PasskeySupport {
-  if (!caps.webauthnSupported) return "unsupported";
+  // アプリ内ブラウザは WebAuthn API 自体を持たないことが多い（例: Android の
+  // Messenger / Facebook の WebView）。API の有無より先に判定し、
+  // 「非対応」ではなく標準ブラウザへの脱出を案内できるようにする。
   if (device.inApp.isInApp) return "in-app-blocked";
+  if (!caps.webauthnSupported) return "unsupported";
   if (caps.platformAuthenticatorAvailable) return "full";
   if (caps.crossDeviceSupported) return "cross-device-only";
   return "unsupported";
